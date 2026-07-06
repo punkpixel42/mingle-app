@@ -60,7 +60,7 @@ router.post('/initiate', verifyToken, async (req, res) => {
   const checkoutRequestId = stkResult?.data?.checkoutRequestID || stkResult?.data?.checkout_request_id || '';
   const lipanaTxnId = stkResult?.data?.transactionId || stkResult?.data?.transaction_id || '';
 
-  const { error: paymentErr } = await supabase.from('payments').insert({
+  const { data: payment, error: paymentErr } = await supabase.from('payments').upsert({
     id,
     user_id: req.userId,
     method,
@@ -70,13 +70,13 @@ router.post('/initiate', verifyToken, async (req, res) => {
     mpesa_receipt: null,
     lipana_transaction_id: lipanaTxnId,
     checkout_request_id: checkoutRequestId,
-  });
+  }, { onConflict: 'checkout_request_id', ignoreDuplicates: false }).select().single();
 
   if (paymentErr) return res.status(500).json({ error: paymentErr.message });
 
   res.json({
     success: stkResult?.success !== false,
-    paymentId: id,
+    paymentId: payment.id,
     checkoutRequestId,
     transactionId: lipanaTxnId,
     message: stkResult?.data?.message || 'STK push sent to your phone. Please complete the payment.',
