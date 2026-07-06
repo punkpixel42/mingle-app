@@ -52,9 +52,9 @@ export default function App() {
         <Route path="/onboarding" element={<PageWrapper><Onboarding /></PageWrapper>} />
         <Route path="/login" element={<PageWrapper><Login /></PageWrapper>} />
         <Route path="/signup" element={<PageWrapper><SignUp /></PageWrapper>} />
-        <Route path="/referral-code" element={<PageWrapper><ReferralCodeEntry /></PageWrapper>} />
-        <Route path="/payment" element={<PageWrapper><PaymentScreen /></PageWrapper>} />
-        <Route path="/payment-success" element={<PageWrapper><PaymentSuccess /></PageWrapper>} />
+        <Route path="/referral-code" element={<ProtectedRoute><PageWrapper><ReferralCodeEntry /></PageWrapper></ProtectedRoute>} />
+        <Route path="/payment" element={<ProtectedRoute><PageWrapper><PaymentScreen /></PageWrapper></ProtectedRoute>} />
+        <Route path="/payment-success" element={<ProtectedRoute><PageWrapper><PaymentSuccess /></PageWrapper></ProtectedRoute>} />
         <Route path="/profile-setup" element={<PageWrapper><ProfileSetup /></PageWrapper>} />
         <Route path="/home" element={<ProtectedRoute><PageWrapper><HomeFeed /></PageWrapper></ProtectedRoute>} />
         <Route path="/discover" element={<ProtectedRoute><PageWrapper><DiscoverPeople /></PageWrapper></ProtectedRoute>} />

@@ -8,3 +8,5 @@ dist/
 cloudinary_url_mapping.json
 .DS_Store
 *.db-journal
+.vercel/
+.vercel

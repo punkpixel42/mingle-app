@@ -1,8 +1,10 @@
 import axios from 'axios'
 
-const isLocal = import.meta.env.DEV || window.location.hostname === 'localhost'
+const apiBase = import.meta.env.VITE_API_URL
+const isLocal = import.meta.env.DEV || !apiBase
+
 const api = axios.create({
-  baseURL: isLocal ? 'http://localhost:3001/api' : '/api',
+  baseURL: isLocal ? 'http://localhost:3001/api' : apiBase,
   headers: { 'Content-Type': 'application/json' }
 })
 
