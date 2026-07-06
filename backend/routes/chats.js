@@ -8,7 +8,18 @@ const router = Router();
 router.get('/', verifyToken, async (req, res) => {
   const { data: chats, error } = await supabase.from('chats').select('*').or(`user1_id.eq.${req.userId},user2_id.eq.${req.userId}`).order('last_message_at', { ascending: false });
   if (error) return res.status(500).json({ error: error.message });
-  res.json({ chats });
+
+  const otherIds = [...new Set(chats.map(c => c.user1_id === req.userId ? c.user2_id : c.user1_id))];
+  const { data: otherUsers } = await supabase.from('users').select('id, name, avatar_url').in('id', otherIds);
+  const userMap = Object.fromEntries((otherUsers || []).map(u => [u.id, u]));
+
+  const enriched = chats.map(c => {
+    const otherId = c.user1_id === req.userId ? c.user2_id : c.user1_id;
+    const other = userMap[otherId] || {};
+    return { ...c, other_name: other.name, other_avatar: other.avatar_url };
+  });
+
+  res.json({ chats: enriched });
 });
 
 router.post('/start', verifyToken, async (req, res) => {
