@@ -17,13 +17,6 @@ router.get('/discover', verifyToken, async (req, res) => {
   res.json({ users: safe });
 });
 
-router.get('/:id', verifyToken, async (req, res) => {
-  const { data: user, error } = await supabase.from('users').select('id, name, age, gender, location, bio, avatar_url').eq('id', req.params.id).single();
-  if (error?.code === 'PGRST116' || !user) return res.status(404).json({ error: 'User not found' });
-  if (error) return res.status(500).json({ error: error.message });
-  res.json({ user });
-});
-
 router.get('/profile/me', verifyToken, async (req, res) => {
   const { data: user, error } = await supabase.from('users').select('*').eq('id', req.userId).single();
   if (error?.code === 'PGRST116' || !user) return res.status(404).json({ error: 'User not found' });
@@ -42,6 +35,13 @@ router.get('/:id/profile', verifyToken, async (req, res) => {
   const isMatch = (mutualMatches?.length || 0) > 0 || (reverseMatches?.length || 0) > 0;
 
   res.json({ user: { ...user, isMatch } });
+});
+
+router.get('/:id', verifyToken, async (req, res) => {
+  const { data: user, error } = await supabase.from('users').select('id, name, age, gender, location, bio, avatar_url').eq('id', req.params.id).single();
+  if (error?.code === 'PGRST116' || !user) return res.status(404).json({ error: 'User not found' });
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ user });
 });
 
 router.post('/:id/swipe', verifyToken, async (req, res) => {

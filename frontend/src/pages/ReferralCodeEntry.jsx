@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useToast } from '../context/ToastContext'
+import api from '../api'
 
 export default function ReferralCodeEntry() {
   const navigate = useNavigate()
@@ -12,22 +13,12 @@ export default function ReferralCodeEntry() {
     setLoading(true)
     try {
       if (code.trim()) {
-        const token = localStorage.getItem('mingle_token')
-        if (token) {
-          const res = await fetch('/api/referrals/submit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-            body: JSON.stringify({ referralCode: code.trim() })
-          })
-          const data = await res.json()
-          if (res.ok) {
-            show(data.message || 'Referral applied! 🎉', 'success')
-          } else {
-            if (res.status !== 404) show(data.error || 'Invalid code', 'info')
-          }
-        }
+        const { data } = await api.post('/referrals/submit', { referralCode: code.trim() })
+        show(data.message || 'Referral applied!', 'success')
       }
-    } catch {}
+    } catch (err) {
+      if (err.response?.status !== 404) show(err.response?.data?.error || 'Invalid code', 'info')
+    }
     setLoading(false)
     navigate('/payment')
   }
@@ -49,7 +40,7 @@ export default function ReferralCodeEntry() {
             <span className="material-symbols-outlined text-[40px]" style={{ fontVariationSettings: "'FILL' 1" }}>redeem</span>
           </div>
           <h1 className="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-base">Got a Referral Code?</h1>
-          <p className="font-body-md text-body-md text-on-surface-variant mb-xl px-4">Enter it here to help your friend earn KSh 500.</p>
+          <p className="font-body-md text-body-md text-on-surface-variant mb-xl px-4">Enter it here to help your friend earn KSh 50.</p>
           <div className="w-full mb-xl">
             <label className="sr-only" htmlFor="referralCode">Referral Code</label>
             <div className="relative rounded-xl transition-all duration-200" style={{ boxShadow: code ? '0 0 0 2px #d81b6040' : 'none' }}>

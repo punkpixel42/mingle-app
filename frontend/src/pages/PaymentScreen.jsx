@@ -69,9 +69,7 @@ export default function PaymentScreen() {
   }
 
   const methods = [
-    { value: 'mpesa', label: 'M-Pesa', sub: 'Pay via Safaricom', icon: 'phone_iphone', color: '#4CAF50' },
-    { value: 'airtel', label: 'Airtel Money', sub: 'Pay via Airtel', icon: 'payments', color: '#E53935' },
-    { value: 'card', label: 'Credit/Debit Card', sub: 'Visa, Mastercard', icon: 'credit_card', color: '#8d22a9' },
+    { value: 'mpesa', label: 'M-Pesa', sub: 'Pay via Safaricom Lipa Na M-Pesa', icon: 'phone_iphone', color: '#4CAF50' },
   ]
 
   return (

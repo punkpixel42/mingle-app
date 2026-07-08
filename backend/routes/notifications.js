@@ -15,17 +15,17 @@ router.get('/unread', verifyToken, async (req, res) => {
   res.json({ unread: count || 0 });
 });
 
+router.put('/read-all', verifyToken, async (req, res) => {
+  await supabase.from('notifications').update({ read: true }).eq('user_id', req.userId);
+  res.json({ success: true });
+});
+
 router.put('/:id/read', verifyToken, async (req, res) => {
   const { data: notif, error } = await supabase.from('notifications').select('*').eq('id', req.params.id).eq('user_id', req.userId).single();
   if (error?.code === 'PGRST116' || !notif) return res.status(404).json({ error: 'Not found' });
   if (error) return res.status(500).json({ error: error.message });
 
   await supabase.from('notifications').update({ read: true }).eq('id', req.params.id);
-  res.json({ success: true });
-});
-
-router.put('/read-all', verifyToken, async (req, res) => {
-  await supabase.from('notifications').update({ read: true }).eq('user_id', req.userId);
   res.json({ success: true });
 });
 

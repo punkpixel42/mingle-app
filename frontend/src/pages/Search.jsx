@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import api from '../api'
 import EmptyState from '../components/EmptyState'
 import LoadingState from '../components/LoadingState'
+import Avatar from '../components/Avatar'
 
 export default function Search() {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
-  const [filters, setFilters] = useState({ gender: 'all', minAge: '', maxAge: '', location: '' })
+  const [filters, setFilters] = useState({ gender: 'all', minAge: '', maxAge: '' })
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
@@ -23,10 +24,9 @@ export default function Search() {
       if (filters.gender !== 'all') params.set('gender', filters.gender)
       if (filters.minAge) params.set('minAge', filters.minAge)
       if (filters.maxAge) params.set('maxAge', filters.maxAge)
-      if (filters.location) params.set('location', filters.location)
       const res = await api.get(`/search?${params}`)
-      setResults(res.data.users)
-    } catch {} finally { setLoading(false) }
+      setResults(res.data.users || [])
+    } catch { setResults([]) } finally { setLoading(false) }
   }
 
   useEffect(() => { handleSearch(true) }, [])
@@ -85,8 +85,12 @@ export default function Search() {
             {results.map(user => (
               <button key={user.id} onClick={() => navigate(`/profile/${user.id}`)}
                 className="bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant/30 shadow-sm hover:-translate-y-1 transition-transform duration-200 text-left">
-                <div className="h-44 bg-gradient-to-br from-primary-container/10 to-tertiary/10 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-6xl text-on-surface-variant/30">person</span>
+                <div className="h-44 bg-gradient-to-br from-primary-container/10 to-tertiary/10 flex items-center justify-center overflow-hidden">
+                  {user.avatar_url ? (
+                    <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="material-symbols-outlined text-6xl text-on-surface-variant/30">person</span>
+                  )}
                 </div>
                 <div className="p-3">
                   <h3 className="font-label-md text-label-md text-on-surface font-medium">{user.name}, {user.age || '?'}</h3>

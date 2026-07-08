@@ -8,16 +8,18 @@ export default function Withdrawal() {
   const navigate = useNavigate()
   const { show } = useToast()
   const [balance, setBalance] = useState(0)
+  const [minWithdrawal, setMinWithdrawal] = useState(500)
   const [phone, setPhone] = useState('')
   const [amount, setAmount] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    api.get('/earnings/wallet').then(res => setBalance(res.data.wallet?.balance || 0)).catch(() => {})
+    api.get('/earnings/wallet').then(res => {
+      setBalance(res.data.balance || 0)
+      setMinWithdrawal(res.data.minWithdrawal || 500)
+    }).catch(() => {})
   }, [])
-
-  const minWithdrawal = 1000
 
   const handleWithdraw = async () => {
     const amt = parseFloat(amount)
@@ -50,6 +52,7 @@ export default function Withdrawal() {
         <div className="bg-surface-container-lowest rounded-[24px] p-md shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/30 mb-md">
           <p className="font-label-sm text-label-sm text-on-surface-variant mb-xs">Available Balance</p>
           <p className="font-headline-xl text-headline-xl text-primary font-bold">KSh {balance.toLocaleString()}</p>
+          <p className="font-label-sm text-label-sm text-on-surface-variant mt-1">Minimum withdrawal: KSh {minWithdrawal}</p>
         </div>
         {error && (
           <div className="bg-error-container/80 text-on-error-container p-3 rounded-xl font-label-sm text-label-sm mb-4 flex items-center gap-2">

@@ -1,94 +1,120 @@
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import BottomNav from '../components/BottomNav'
+import api from '../api'
 import DesktopSidebar from '../components/DesktopSidebar'
+import LoadingState from '../components/LoadingState'
+import EmptyState from '../components/EmptyState'
 import Avatar from '../components/Avatar'
+
+const stories = [
+  { id: 1, name: 'Nairobi', img: 'https://images.unsplash.com/photo-1611348586804-61bf6c080437?w=200' },
+  { id: 2, name: 'Mombasa', img: 'https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7c?w=200' },
+  { id: 3, name: 'Kisumu', img: 'https://images.unsplash.com/photo-1589802829985-817e51171b92?w=200' },
+  { id: 4, name: 'Nakuru', img: 'https://images.unsplash.com/photo-1504450874802-0ba2bcd659e0?w=200' },
+  { id: 5, name: 'Eldoret', img: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=200' },
+]
 
 export default function HomeFeed() {
   const navigate = useNavigate()
-  const { user } = useAuth()
-  const hr = new Date().getHours()
-  const greeting = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [showWelcome, setShowWelcome] = useState(true)
+
+  useEffect(() => {
+    api.get('/search').then(res => { setUsers(res.data.users || []) }).catch(() => {}).finally(() => setLoading(false))
+    setTimeout(() => setShowWelcome(false), 5000)
+  }, [])
 
   return (
-    <>
-    <DesktopSidebar />
-    <div className="bg-surface text-on-surface font-body-md antialiased pb-24 md:pb-0 min-h-screen md:ml-[240px]">
-      <header className="bg-surface/80 backdrop-blur-md shadow-sm fixed top-0 w-full z-50">
-        <div className="flex justify-between items-center px-gutter h-16 w-full max-w-container-max mx-auto">
-          <div className="flex items-center gap-3">
-            <Avatar src={user?.avatar_url} name={user?.name} size={40} />
-            <div>
-              <p className="font-label-sm text-label-sm text-on-surface-variant/70">{greeting}</p>
-              <p className="font-body-md text-body-md text-on-surface font-medium -mt-0.5">{user?.name?.split(' ')[0] || 'there'}</p>
-            </div>
+    <div className="bg-surface text-on-surface font-body-md antialiased min-h-screen pb-24">
+      <DesktopSidebar />
+      <header className="bg-surface/80 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-outline-variant/20">
+        <div className="flex items-center justify-between px-gutter h-16 max-w-container-max mx-auto">
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
+            <span className="text-primary font-headline-md text-headline-md font-bold tracking-wide">mingle</span>
+            <span className="material-symbols-outlined text-primary text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>favorite</span>
           </div>
-          <div className="flex items-center gap-1">
-            <button onClick={() => navigate('/notifications')} className="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors active:scale-90 relative">
-              <span className="material-symbols-outlined">notifications</span>
-              <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" />
+          <div className="flex gap-1">
+            <button onClick={() => navigate('/notifications')} className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant relative">
+              <span className="material-symbols-outlined text-[24px]">notifications</span>
+            </button>
+            <button onClick={() => navigate('/search')} className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+              <span className="material-symbols-outlined text-[24px]">search</span>
             </button>
           </div>
         </div>
       </header>
-      <main className="pt-20 px-gutter max-w-container-max mx-auto">
-        <section className="mb-lg">
-          <div className="flex items-center justify-between mb-md">
-            <h2 className="font-headline-md text-headline-md text-on-surface">Quick Actions</h2>
-          </div>
-          <div className="grid grid-cols-2 gap-sm md:gap-md">
-            {[
-              { icon: 'explore', label: 'Discover', sub: 'Find people near you', color: '#d81b60', path: '/discover' },
-              { icon: 'chat_bubble', label: 'Chats', sub: 'Your conversations', color: '#8d22a9', path: '/chats' },
-              { icon: 'redeem', label: 'Refer & Earn', sub: 'KSh 500 per referral', color: '#4CAF50', path: '/referrals' },
-              { icon: 'account_balance_wallet', label: 'Wallet', sub: 'KSh 0 available', color: '#FF9800', path: '/earnings' },
-            ].map((item, i) => (
-              <button key={i} onClick={() => navigate(item.path)}
-                className="bg-surface-container-lowest rounded-2xl p-4 text-left border border-outline-variant/30 shadow-sm hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] active:scale-[0.97] transition-all duration-200"
-                style={{ animation: `fadeInUp 0.4s ease-out ${i * 0.08}s both` }}>
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-3" style={{ backgroundColor: item.color + '15', color: item.color }}>
-                  <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>{item.icon}</span>
-                </div>
-                <h3 className="font-label-md text-label-md text-on-surface font-medium">{item.label}</h3>
-                <p className="font-label-sm text-label-sm text-on-surface-variant mt-0.5">{item.sub}</p>
-              </button>
-            ))}
-          </div>
-        </section>
-        <section className="mb-lg">
-          <h2 className="font-headline-md text-headline-md mb-md text-on-surface">Trending Near You</h2>
-          <div className="flex overflow-x-auto gap-md no-scrollbar pb-sm -mx-gutter px-gutter md:mx-0 md:px-0">
-            {['🌟', '✨', '⭐', '🌟', '✨', '⭐'].map((emoji, i) => (
-              <div key={i} className="flex flex-col items-center gap-base min-w-[72px] cursor-pointer group" style={{ animation: `fadeInUp 0.4s ease-out ${i * 0.05}s both` }}>
-                <div className="w-16 h-16 rounded-full p-[2px] bg-gradient-to-tr from-primary to-tertiary">
-                  <div className="w-full h-full rounded-full border-2 border-surface overflow-hidden group-hover:scale-105 transition-transform bg-surface-container-high flex items-center justify-center text-2xl group-active:scale-95">
-                    {emoji}
-                  </div>
-                </div>
-                <span className="font-label-sm text-label-sm text-on-surface-variant group-hover:text-primary transition-colors">{['Mary', 'Grace', 'Faith', 'Esther', 'Sarah', 'Ann'][i]}</span>
+      {showWelcome && (
+        <div className="bg-gradient-to-r from-primary/10 to-tertiary/10 px-gutter py-3 border-b border-primary/20 animate-slide-down">
+          <p className="text-on-surface font-label-sm text-label-sm flex items-center gap-2">
+            <span className="material-symbols-outlined text-[18px]">celebration</span>
+            Welcome to Mingle! Swipe, match, and connect with new people.
+          </p>
+        </div>
+      )}
+      <div className="flex gap-3 px-gutter py-4 overflow-x-auto no-scrollbar max-w-container-max mx-auto">
+        {stories.map(story => (
+          <button key={story.id} className="flex flex-col items-center gap-1 flex-shrink-0">
+            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-tertiary p-0.5">
+              <div className="w-full h-full rounded-full bg-surface p-0.5">
+                <img src={story.img} alt={story.name} className="w-full h-full rounded-full object-cover" />
               </div>
-            ))}
-          </div>
-        </section>
-        <section className="mb-lg">
-          <h2 className="font-headline-md text-headline-md mb-md text-on-surface">Start Exploring</h2>
-          <div className="bg-gradient-to-br from-primary-container/10 to-tertiary/10 rounded-[24px] p-md border border-outline-variant/30 shadow-sm">
-            <div className="flex flex-col items-center text-center py-md">
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-tertiary flex items-center justify-center text-white mb-md shadow-[0_10px_30px_rgba(216,27,96,0.2)]">
-                <span className="material-symbols-outlined text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>diversity_3</span>
+            </div>
+            <span className="font-label-xs text-label-xs text-on-surface-variant">{story.name}</span>
+          </button>
+        ))}
+      </div>
+      <main className="px-gutter max-w-container-max mx-auto">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-md">
+          {loading ? <LoadingState type="card" count={6} /> : users.length === 0 ? (
+            <EmptyState icon="group" title="No people yet" message="Check back soon for new members!" className="col-span-full" />
+          ) : users.map(user => (
+            <button key={user.id} onClick={() => navigate(`/profile/${user.id}`)}
+              className="bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant/30 shadow-sm hover:-translate-y-1 transition-transform duration-200 text-left group relative">
+              <div className="h-48 bg-gradient-to-br from-primary-container/10 to-tertiary/10 flex items-center justify-center overflow-hidden">
+                <Avatar name={user.name} src={user.avatar_url} size="lg" className="w-full h-full object-cover" />
               </div>
-              <h3 className="font-headline-md text-headline-md text-on-surface mb-1">Ready to mingle?</h3>
-              <p className="font-body-md text-body-md text-on-surface-variant max-w-xs mb-md">Swipe through profiles, make meaningful connections, and earn rewards for every friend you bring along.</p>
-              <button onClick={() => navigate('/discover')}
-                className="h-[52px] px-lg rounded-xl bg-gradient-to-b from-primary to-tertiary text-on-primary font-label-md text-label-md shadow-[0_10px_30px_rgba(216,27,96,0.2)] hover:opacity-90 active:scale-95 transition-all duration-200">
-                Start Swiping
+              <div className="p-3">
+                <h3 className="font-label-md text-label-md text-on-surface font-medium">{user.name}{user.age ? `, ${user.age}` : ''}</h3>
+                <p className="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+                  <span className="material-symbols-outlined text-[14px]">location_on</span>{user.location || 'Nearby'}
+                </p>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {(user.interests || []).slice(0, 3).map((interest, i) => (
+                    <span key={i} className="bg-primary/10 text-primary px-2 py-0.5 rounded-full font-label-xs text-label-xs">{interest}</span>
+                  ))}
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </main>
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-surface via-surface/95 to-transparent pt-8 pb-safe pointer-events-none">
+        <div className="max-w-[500px] mx-auto pointer-events-auto">
+          <div className="flex justify-around items-center h-16 bg-surface-container-lowest mx-4 rounded-full shadow-lg border border-outline-variant/30">
+            <NavItem icon="explore" label="Discover" active onClick={() => navigate('/')} />
+            <NavItem icon="chat_bubbles" label="Chats" onClick={() => navigate('/chats')} />
+            <div className="relative -mt-6">
+              <button onClick={() => navigate('/explore')}
+                className="w-14 h-14 rounded-full bg-gradient-to-b from-primary to-tertiary text-on-primary flex items-center justify-center shadow-lg hover:opacity-90 active:scale-95 transition-all">
+                <span className="material-symbols-outlined text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>favorite</span>
               </button>
             </div>
+            <NavItem icon="attach_money" label="Earn" onClick={() => navigate('/earnings')} />
+            <NavItem icon="person" label="Profile" onClick={() => navigate('/profile')} />
           </div>
-        </section>
-      </main>
-      <BottomNav />
+        </div>
+      </div>
     </div>
-    </>
+  )
+}
+
+function NavItem({ icon, label, active, onClick }) {
+  return (
+    <button onClick={onClick} className="flex flex-col items-center gap-0.5 px-3 py-1 group transition-colors">
+      <span className={`material-symbols-outlined text-[24px] transition-colors ${active ? 'text-primary' : 'text-on-surface-variant group-hover:text-primary'}`}
+        style={active ? { fontVariationSettings: "'FILL' 1" } : {}}>{icon}</span>
+      <span className={`font-label-xs text-label-xs transition-colors ${active ? 'text-primary' : 'text-on-surface-variant group-hover:text-primary'}`}>{label}</span>
+    </button>
   )
 }

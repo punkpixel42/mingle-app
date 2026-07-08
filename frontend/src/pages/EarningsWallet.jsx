@@ -18,11 +18,14 @@ export default function EarningsWallet() {
   }, [])
 
   const handleWithdraw = async () => {
+    const amt = parseFloat(withdrawAmount)
     if (!withdrawPhone || !withdrawAmount) return
+    if (amt < 500) { setMsg('Minimum withdrawal is KSh 500'); return }
+    if (amt > data.balance) { setMsg('Insufficient balance'); return }
     setWithdrawing(true)
     setMsg('')
     try {
-      const res = await api.post('/earnings/withdraw', { phone: withdrawPhone, amount: parseFloat(withdrawAmount) })
+      const res = await api.post('/earnings/withdraw', { phone: withdrawPhone, amount: amt })
       setMsg(res.data.message)
       setWithdrawPhone('')
       setWithdrawAmount('')

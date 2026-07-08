@@ -1,105 +1,117 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
 
 export default function Settings() {
   const navigate = useNavigate()
   const { user, logout } = useAuth()
-  const [showLogout, setShowLogout] = useState(false)
+  const { show } = useToast()
+  const [notifications, setNotifications] = useState(true)
+  const [darkMode, setDarkMode] = useState(false)
+  const [location, setLocation] = useState(true)
+  const [showDelete, setShowDelete] = useState(false)
 
   const handleLogout = () => {
     logout()
-    navigate('/login', { replace: true })
+    show('Logged out', 'success')
+    navigate('/login')
   }
 
-  const sections = [
-    {
-      title: 'Account',
-      items: [
-        { icon: 'mail', label: 'Email', value: user?.email, onClick: () => {} },
-        { icon: 'phone', label: 'Phone', value: user?.phone, onClick: () => {} },
-        { icon: 'lock', label: 'Change Password', onClick: () => {} },
-      ]
-    },
-    {
-      title: 'Privacy',
-      items: [
-        { icon: 'visibility', label: 'Profile Visibility', onClick: () => {} },
-        { icon: 'location_on', label: 'Location Visibility', onClick: () => {} },
-        { icon: 'block', label: 'Blocked Users', onClick: () => {} },
-      ]
-    },
-    {
-      title: 'Notifications',
-      items: [
-        { icon: 'notifications', label: 'Push Notifications', toggle: true, value: true },
-        { icon: 'email', label: 'Email Notifications', toggle: true, value: false },
-      ]
-    },
-    {
-      title: 'Support',
-      items: [
-        { icon: 'help', label: 'Help Centre', onClick: () => navigate('/help') },
-        { icon: 'mail_outline', label: 'Contact Support', onClick: () => {} },
-        { icon: 'description', label: 'Privacy Policy', onClick: () => {} },
-        { icon: 'gavel', label: 'Terms & Conditions', onClick: () => {} },
-      ]
-    },
-  ]
-
   return (
-    <div className="bg-surface text-on-surface font-body-md antialiased min-h-screen">
+    <div className="bg-surface text-on-surface font-body-md antialiased min-h-screen pb-24">
       <header className="bg-surface/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
         <div className="flex items-center px-gutter h-16 max-w-container-max mx-auto">
-          <button onClick={() => navigate(-1)} className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+          <button onClick={() => navigate(-1)} className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors active:scale-95 text-on-surface-variant">
             <span className="material-symbols-outlined">arrow_back</span>
           </button>
           <h1 className="font-headline-md text-headline-md text-on-surface flex-1 text-center pr-10">Settings</h1>
         </div>
       </header>
-      <main className="px-gutter max-w-[500px] mx-auto pb-10">
-        {sections.map((section, si) => (
-          <div key={si} className="mb-lg mt-6">
-            <h2 className="font-label-md text-label-md text-on-surface-variant mb-3 ml-1 uppercase tracking-wide">{section.title}</h2>
-            <div className="bg-surface-container-lowest rounded-2xl overflow-hidden border border-outline-variant/30 shadow-sm">
-              {section.items.map((item, ii) => (
-                <button key={ii} onClick={item.onClick}
-                  className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-surface-container-high transition-colors border-b border-outline-variant/10 last:border-b-0 text-left">
-                  <span className="material-symbols-outlined text-on-surface-variant">{item.icon}</span>
-                  <span className="flex-1 font-body-md text-body-md text-on-surface">{item.label}</span>
-                  {item.value && <span className="font-body-md text-body-md text-on-surface-variant">{item.value}</span>}
-                  {item.toggle ? (
-                    <div className={`w-11 h-6 rounded-full transition-colors ${item.value ? 'bg-primary' : 'bg-surface-variant'} relative`}>
-                      <div className={`w-5 h-5 rounded-full bg-white shadow-sm absolute top-0.5 transition-transform ${item.value ? 'left-[22px]' : 'left-0.5'}`} />
-                    </div>
-                  ) : !item.value ? (
-                    <span className="material-symbols-outlined text-on-surface-variant">chevron_right</span>
-                  ) : null}
-                </button>
-              ))}
-            </div>
+      <main className="px-gutter max-w-[500px] mx-auto">
+        <section className="py-6 border-b border-surface-variant">
+          <h2 className="font-label-lg text-label-lg text-primary font-medium px-2 mb-4 flex items-center gap-2">
+            <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>notifications</span> Notifications
+          </h2>
+          <div className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/30 shadow-sm space-y-4">
+            <ToggleSetting label="Push notifications" desc="Get notified about matches and messages" enabled={notifications} toggle={() => setNotifications(!notifications)} />
+            <ToggleSetting label="Email notifications" desc="Receive updates via email" enabled={false} toggle={() => {}} />
           </div>
-        ))}
-        <div className="mt-8 text-center">
-          <button onClick={() => setShowLogout(true)}
-            className="text-error font-label-md text-label-md hover:underline py-2 px-4">
-            Log Out
+        </section>
+        <section className="py-6 border-b border-surface-variant">
+          <h2 className="font-label-lg text-label-lg text-primary font-medium px-2 mb-4 flex items-center gap-2">
+            <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>location_on</span> Privacy
+          </h2>
+          <div className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/30 shadow-sm space-y-4">
+            <ToggleSetting label="Show location" desc="Display your general area to others" enabled={location} toggle={() => setLocation(!location)} />
+            <ToggleSetting label="Online status" desc="Show when you're active" enabled={false} toggle={() => {}} />
+          </div>
+        </section>
+        <section className="py-6 border-b border-surface-variant">
+          <h2 className="font-label-lg text-label-lg text-primary font-medium px-2 mb-4 flex items-center gap-2">
+            <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>palette</span> Appearance
+          </h2>
+          <div className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/30 shadow-sm space-y-4">
+            <ToggleSetting label="Dark mode" desc="Use dark theme" enabled={darkMode} toggle={() => setDarkMode(!darkMode)} />
+          </div>
+        </section>
+        <section className="py-6 border-b border-surface-variant">
+          <h2 className="font-label-lg text-label-lg text-primary font-medium px-2 mb-4 flex items-center gap-2">
+            <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>security</span> Account
+          </h2>
+          <div className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/30 shadow-sm space-y-2">
+            <MenuItem label="Edit profile" icon="edit" onClick={() => navigate('/edit-profile')} />
+            <MenuItem label="Change password" icon="lock" onClick={() => navigate('/change-password')} />
+            <MenuItem label="Blocked users" icon="block" onClick={() => navigate('/blocked-users')} />
+            <MenuItem label="Help & Support" icon="help" onClick={() => navigate('/help')} />
+          </div>
+        </section>
+        <section className="py-6">
+          <button onClick={handleLogout}
+            className="w-full h-12 rounded-xl border border-[#E53935]/30 text-[#E53935] font-label-md text-label-md hover:bg-[#E53935]/10 transition-colors flex items-center justify-center gap-2 mb-3">
+            <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>logout</span> Log out
           </button>
-          <p className="font-label-sm text-label-sm text-on-surface-variant/60 mt-2">Version 1.0.0</p>
-        </div>
+          <button onClick={() => setShowDelete(true)}
+            className="w-full h-12 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors">
+            Delete account
+          </button>
+        </section>
       </main>
-      {showLogout && (
-        <div className="fixed inset-0 z-[100] bg-black/50 flex items-end justify-center pb-20" onClick={() => setShowLogout(false)}>
-          <div className="bg-surface rounded-2xl w-[90%] max-w-sm p-md shadow-xl" onClick={e => e.stopPropagation()}>
-            <h3 className="font-headline-md text-headline-md text-on-surface text-center mb-2">Log Out</h3>
-            <p className="font-body-md text-body-md text-on-surface-variant text-center mb-md">Are you sure you want to log out?</p>
-            <div className="flex gap-md">
-              <button onClick={() => setShowLogout(false)} className="flex-1 h-[48px] rounded-xl border-2 border-outline-variant/50 text-on-surface font-label-md hover:bg-surface-container-high transition-colors">Cancel</button>
-              <button onClick={handleLogout} className="flex-1 h-[48px] rounded-xl bg-error text-on-error font-label-md shadow-sm hover:opacity-90 transition-colors">Log Out</button>
+      {showDelete && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-6" onClick={() => setShowDelete(false)}>
+          <div className="bg-surface-container-lowest rounded-2xl p-6 max-w-sm w-full shadow-xl border border-outline-variant/20" onClick={e => e.stopPropagation()}>
+            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2">Delete Account?</h3>
+            <p className="text-on-surface-variant mb-6">This action cannot be undone.</p>
+            <div className="flex gap-3">
+              <button onClick={() => setShowDelete(false)} className="flex-1 h-12 rounded-xl bg-surface-container-high text-on-surface font-label-md">Cancel</button>
+              <button onClick={() => { setShowDelete(false); show('Account deleted', 'info'); navigate('/login') }}
+                className="flex-1 h-12 rounded-xl bg-[#E53935] text-white font-label-md">Delete</button>
             </div>
           </div>
         </div>
       )}
     </div>
+  )
+}
+
+function ToggleSetting({ label, desc, enabled, toggle }) {
+  return (
+    <div className="flex items-center justify-between">
+      <div><p className="font-body-md text-body-md text-on-surface">{label}</p>{desc && <p className="font-label-sm text-label-sm text-on-surface-variant">{desc}</p>}</div>
+      <button onClick={toggle}
+        className={`w-12 h-7 rounded-full transition-colors relative ${enabled ? 'bg-primary' : 'bg-surface-variant'}`}>
+        <div className={`w-5 h-5 rounded-full bg-white shadow-sm absolute top-1 transition-transform ${enabled ? 'translate-x-6' : 'translate-x-1'}`} />
+      </button>
+    </div>
+  )
+}
+
+function MenuItem({ label, icon, onClick }) {
+  return (
+    <button onClick={onClick}
+      className="w-full flex items-center justify-between py-3 px-2 border-b border-surface-variant last:border-0 hover:bg-surface-container-high rounded-xl transition-colors">
+      <span className="text-on-surface">{label}</span>
+      <span className="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_right</span>
+    </button>
   )
 }

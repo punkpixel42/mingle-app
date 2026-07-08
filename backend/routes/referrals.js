@@ -42,13 +42,13 @@ router.post('/submit', verifyToken, async (req, res) => {
 
   const txId = uuidv4();
   await supabase.from('transactions').insert({
-    id: txId, user_id: referrer.id, type: 'referral_bonus', amount: 500, description: 'Referral bonus for successful referral', reference: refId
+    id: txId, user_id: referrer.id, type: 'referral_bonus', amount: 50, description: 'Referral bonus', reference: refId
   });
 
-  const { data: txRows } = await supabase.from('transactions').select('amount').eq('user_id', referrer.id).eq('status', 'completed');
+  const { data: txRows } = await supabase.from('transactions').select('amount').eq('user_id', referrer.id).eq('type', 'referral_bonus');
   const referrerBalance = txRows?.reduce((acc, t) => acc + t.amount, 0) || 0;
 
-  res.json({ success: true, message: 'Referral applied!', referrerEarned: referrerBalance });
+  res.json({ success: true, message: 'Referral applied! You earned KSh 50.', referrerEarned: referrerBalance });
 });
 
 export default router;

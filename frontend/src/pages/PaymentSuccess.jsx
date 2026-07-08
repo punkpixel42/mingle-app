@@ -40,7 +40,7 @@ export default function PaymentSuccess() {
             <p className="font-body-lg text-body-lg text-on-surface-variant mb-sm">Payment successful.</p>
             <div className="flex items-center justify-center gap-xs text-primary-container bg-primary-container/10 py-xs px-sm rounded-xl inline-flex mx-auto">
               <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>stars</span>
-              <p className="font-label-md text-label-md font-bold">The person who invited you has earned KSh 500!</p>
+              <p className="font-label-md text-label-md font-bold">The person who invited you has earned KSh 50!</p>
             </div>
           </div>
         </div>

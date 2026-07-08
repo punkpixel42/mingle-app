@@ -10,3 +10,5 @@ cloudinary_url_mapping.json
 *.db-journal
 .vercel/
 .vercel
+
+.vercel

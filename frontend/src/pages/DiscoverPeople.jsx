@@ -14,6 +14,7 @@ export default function DiscoverPeople() {
   const [isDragging, setIsDragging] = useState(false)
   const [showHeart, setShowHeart] = useState(false)
   const [showCross, setShowCross] = useState(false)
+  const [showStar, setShowStar] = useState(false)
   const [matchOverlay, setMatchOverlay] = useState(null)
   const cardRef = useRef(null)
   const startX = useRef(0)
@@ -33,6 +34,16 @@ export default function DiscoverPeople() {
       setTimeout(() => setShowHeart(false), 600)
       try {
         const res = await api.post(`/users/${target.id}/swipe`, { action })
+        if (res.data.match) {
+          setMatchOverlay(target)
+          setTimeout(() => setMatchOverlay(null), 3000)
+        }
+      } catch {}
+    } else if (action === 'super_like') {
+      setShowStar(true)
+      setTimeout(() => setShowStar(false), 600)
+      try {
+        const res = await api.post(`/users/${target.id}/swipe`, { action: 'like' })
         if (res.data.match) {
           setMatchOverlay(target)
           setTimeout(() => setMatchOverlay(null), 3000)
@@ -75,6 +86,8 @@ export default function DiscoverPeople() {
       handleAction('like')
     } else if (dragX < -100) {
       handleAction('pass')
+    } else if (dragY < -100) {
+      handleAction('super_like')
     } else {
       setDragX(0)
       setDragY(0)
@@ -124,6 +137,11 @@ export default function DiscoverPeople() {
             <div className={`absolute top-8 right-8 rotate-[20deg] z-20 pointer-events-none transition-all duration-200 ${passOpacity > 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}>
               <div className="bg-[#E53935] text-white px-6 py-3 rounded-xl border-4 border-white shadow-2xl font-headline-md text-headline-md font-bold tracking-wider">NOPE</div>
             </div>
+            {dragY < -80 && (
+              <div className="absolute top-8 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-200 opacity-100">
+                <div className="bg-[#FF9800] text-white px-6 py-3 rounded-xl border-4 border-white shadow-2xl font-headline-md text-headline-md font-bold tracking-wider">SUPER LIKE</div>
+              </div>
+            )}
             {showHeart && (
               <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
                 <div className="heart-burst">
@@ -143,6 +161,11 @@ export default function DiscoverPeople() {
             {showCross && (
               <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
                 <span className="material-symbols-outlined text-[80px] text-[#E53935] drop-shadow-2xl" style={{ animation: 'heartPop 0.4s ease-out forwards' }}>close</span>
+              </div>
+            )}
+            {showStar && (
+              <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
+                <span className="material-symbols-outlined text-[100px] text-[#FF9800] drop-shadow-2xl" style={{ fontVariationSettings: "'FILL' 1", animation: 'heartPop 0.6s ease-out forwards' }}>star</span>
               </div>
             )}
             <div className="absolute bottom-0 left-0 w-full p-md bg-gradient-to-t from-black/90 via-black/40 to-transparent text-white z-10">

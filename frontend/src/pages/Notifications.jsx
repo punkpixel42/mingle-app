@@ -1,84 +1,69 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../api'
-import EmptyState from '../components/EmptyState'
 import LoadingState from '../components/LoadingState'
-
-const typeIcons = {
-  like: 'favorite', match: 'favorite', message: 'chat', referral: 'redeem',
-  payment: 'payments', withdrawal: 'money_off', reward: 'emoji_events', system: 'notifications',
-}
-
-const typeColors = {
-  like: '#d81b60', match: '#d81b60', message: '#8d22a9',
-  referral: '#4CAF50', payment: '#2196F3', withdrawal: '#E53935',
-  reward: '#FF9800', system: '#607D8B'
-}
+import EmptyState from '../components/EmptyState'
 
 export default function Notifications() {
   const navigate = useNavigate()
-  const [notifs, setNotifs] = useState([])
+  const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(true)
-  const [unreadCount, setUnreadCount] = useState(0)
-  const polling = useRef(null)
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const [notifRes, unreadRes] = await Promise.all([
-          api.get('/notifications'),
-          api.get('/notifications/unread')
-        ])
-        setNotifs(notifRes.data.notifications)
-        setUnreadCount(unreadRes.data.unread)
-      } catch {} finally { setLoading(false) }
-    }
-    load()
-    polling.current = setInterval(load, 10000)
-    return () => clearInterval(polling.current)
-  }, [])
-
-  const handleRead = async (id) => {
-    try { await api.put(`/notifications/${id}/read`); setNotifs(prev => prev.map(n => n.id === id ? { ...n, read: 1 } : n)) } catch {}
+  const fetchNotifications = async () => {
+    try {
+      const res = await api.get('/notifications')
+      setNotifications(res.data.notifications || [])
+    } catch {} finally { setLoading(false) }
   }
 
-  const handleReadAll = async () => {
-    try { await api.put('/notifications/read-all'); setNotifs(prev => prev.map(n => ({ ...n, read: 1 }))); setUnreadCount(0) } catch {}
+  useEffect(() => { fetchNotifications(); const t = setInterval(fetchNotifications, 10000); return () => clearInterval(t) }, [])
+
+  const markAllRead = async () => {
+    try { await api.put('/notifications/read-all'); setNotifications(prev => prev.map(n => ({ ...n, read: true }))) } catch {}
   }
 
   return (
-    <div className="bg-surface text-on-surface font-body-md antialiased min-h-screen">
-      <header className="bg-surface/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
-        <div className="flex justify-between items-center px-gutter h-16 max-w-container-max mx-auto">
-          <h1 className="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface flex items-center gap-2">
-            Notifications
-            {unreadCount > 0 && <span className="text-sm bg-primary text-on-primary px-2 py-0.5 rounded-full font-label-sm">{unreadCount}</span>}
-          </h1>
-          {unreadCount > 0 && <button onClick={handleReadAll} className="text-primary font-label-sm text-label-sm hover:text-primary-container transition-colors">Mark all read</button>}
+    <div className="bg-surface text-on-surface font-body-md antialiased min-h-screen pb-24">
+      <header className="bg-surface/80 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-outline-variant/20">
+        <div className="flex items-center justify-between px-gutter h-16 max-w-container-max mx-auto">
+          <div className="flex items-center gap-2">
+            <button onClick={() => navigate(-1)} className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+              <span className="material-symbols-outlined">arrow_back</span>
+            </button>
+            <h1 className="font-headline-md text-headline-md text-on-surface">Notifications</h1>
+          </div>
+          <button onClick={markAllRead} className="font-label-sm text-label-sm text-primary hover:text-tertiary transition-colors">Mark all read</button>
         </div>
       </header>
-      <main className="px-gutter max-w-container-max mx-auto pb-10">
-        {loading ? <LoadingState type="list" count={6} /> : notifs.length === 0 ? (
-          <EmptyState icon="notifications" title="No notifications yet"
-            message="When someone likes you, sends a message, or when you earn rewards, you'll see it here." />
+      <main className="px-gutter max-w-[500px] mx-auto">
+        {loading ? <LoadingState type="list" count={5} /> : notifications.length === 0 ? (
+          <EmptyState icon="notifications_off" title="No notifications" message="You're all caught up!" />
         ) : (
-          <div className="space-y-1 mt-4">
-            {notifs.map(n => (
-              <button key={n.id} onClick={() => { if (!n.read) handleRead(n.id) }}
-                className={`w-full flex items-start gap-3 p-3 rounded-xl transition-colors text-left ${!n.read ? 'bg-primary-container/5 border border-primary-container/20' : 'hover:bg-surface-container-high'}`}>
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5`}
-                  style={{ backgroundColor: (typeColors[n.type] || '#607D8B') + '20', color: typeColors[n.type] || '#607D8B' }}>
-                  <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>{typeIcons[n.type] || 'notifications'}</span>
+          <div className="space-y-2 mt-2">
+            {notifications.map(n => (
+              <div key={n.id} onClick={async () => {
+                if (!n.read) { try { await api.put(`/notifications/${n.id}/read`); setNotifications(prev => prev.map(x => x.id === n.id ? { ...x, read: true } : x)) } catch {} }
+                if (n.type === 'match') navigate(`/chat/${n.data?.matchId}`)
+              }}
+                className={`p-4 rounded-2xl border cursor-pointer transition-all hover:-translate-y-0.5 ${
+                  n.read ? 'bg-surface-container-lowest border-outline-variant/30' : 'bg-primary/5 border-primary/20'
+                }`}>
+                <div className="flex gap-3 items-start">
+                  <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
+                    n.read ? 'bg-surface-container-high text-on-surface-variant' : 'bg-primary/10 text-primary'
+                  }`}>
+                    <span className="material-symbols-outlined text-[24px]" style={!n.read ? { fontVariationSettings: "'FILL' 1" } : {}}>
+                      {n.type === 'match' ? 'favorite' : n.type === 'message' ? 'chat' : 'notifications'}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-label-md text-label-md text-on-surface font-medium">{n.title}</p>
+                    <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">{n.message}</p>
+                    <p className="font-label-sm text-label-sm text-on-surface-variant/60 mt-1">{new Date(n.created_at).toLocaleString()}</p>
+                  </div>
+                  {!n.read && <div className="w-2.5 h-2.5 rounded-full bg-primary mt-2 flex-shrink-0" />}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-body-md text-body-md text-on-surface font-medium">{n.title}</p>
-                  {n.body && <p className="font-body-md text-body-md text-on-surface-variant text-sm mt-0.5">{n.body}</p>}
-                  <p className="font-label-sm text-label-sm text-on-surface-variant/60 mt-1">
-                    {new Date(n.created_at + 'Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                  </p>
-                </div>
-                {!n.read && <div className="w-2.5 h-2.5 rounded-full bg-primary flex-shrink-0 mt-2" />}
-              </button>
+              </div>
             ))}
           </div>
         )}
